@@ -1,11 +1,13 @@
 import type { Socket, Server as SocketIOServer } from 'socket.io'
 import type { LobbyManager } from './LobbyManager.js'
+import type { GameManager } from '../game/GameManager.js'
 import type { RoomMode, RoomVisibility } from './Room.js'
 
 export function registerLobbyHandlers(
   socket: Socket,
   io: SocketIOServer,
-  lobby: LobbyManager
+  lobby: LobbyManager,
+  gameManager: GameManager
 ): void {
   socket.on('create_room', (data: { mode: RoomMode; visibility: RoomVisibility; maxPlayers: number }) => {
     const room = lobby.createRoom(socket.id, data)
@@ -50,6 +52,7 @@ export function registerLobbyHandlers(
     const room = lobby.startRoom(data.code, socket.id)
     if (!room) { socket.emit('room_error', { message: 'Cannot start game' }); return }
     io.to(room.code).emit('game_started', room)
+    gameManager.startGame(room, io)
   })
 
   socket.on('leave_room', (data: { code: string }) => {
