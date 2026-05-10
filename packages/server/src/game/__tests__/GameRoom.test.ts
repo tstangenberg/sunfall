@@ -119,4 +119,103 @@ describe('GameRoom', () => {
     game.tick()
     expect(game.getState()).toEqual(overState)
   })
+
+  describe('placeTower', () => {
+    it('returns false during prep phase', () => {
+      const game = new GameRoom(makeRoom(['s1', 's2']))
+      expect(game.placeTower('s1', 0, 'cannon')).toBe(false)
+    })
+
+    it('returns true and deducts cinders during game phase', () => {
+      const game = new GameRoom(makeRoom(['s1', 's2']))
+      skipPrep(game)
+      const before = game.getState().players.find(p => p.socketId === 's1')!.cinders
+      expect(game.placeTower('s1', 0, 'cannon')).toBe(true)
+      const after = game.getState().players.find(p => p.socketId === 's1')!.cinders
+      expect(after).toBe(before - 100)
+    })
+
+    it('adds a tower to the correct slot', () => {
+      const game = new GameRoom(makeRoom(['s1', 's2']))
+      skipPrep(game)
+      game.placeTower('s1', 3, 'laser')
+      const towers = game.getState().players.find(p => p.socketId === 's1')!.towers
+      expect(towers).toHaveLength(1)
+      expect(towers[0].slot).toBe(3)
+      expect(towers[0].type).toBe('laser')
+      expect(towers[0].tier).toBe(1)
+      expect(towers[0].cooldownLeft).toBe(0)
+    })
+
+    it('returns false if slot is already occupied', () => {
+      const game = new GameRoom(makeRoom(['s1', 's2']))
+      skipPrep(game)
+      game.placeTower('s1', 0, 'cannon')
+      expect(game.placeTower('s1', 0, 'laser')).toBe(false)
+    })
+
+    it('returns false if slot index is out of range', () => {
+      const game = new GameRoom(makeRoom(['s1', 's2']))
+      skipPrep(game)
+      expect(game.placeTower('s1', -1, 'cannon')).toBe(false)
+      expect(game.placeTower('s1', 10, 'cannon')).toBe(false)
+    })
+
+    it('returns false if player has insufficient cinders', () => {
+      const game = new GameRoom(makeRoom(['s1', 's2']))
+      skipPrep(game)
+      const p1 = game.getState().players.find(p => p.socketId === 's1')!
+      p1.cinders = 50  // less than 100 (cannon tier 1 cost)
+      expect(game.placeTower('s1', 0, 'cannon')).toBe(false)
+    })
+
+    it('allows placing in prep phase when allowPrep flag is not the case — only during game', () => {
+      const game = new GameRoom(makeRoom(['s1', 's2']))
+      // prep phase: placeTower returns false
+      expect(game.placeTower('s1', 0, 'cannon')).toBe(false)
+    })
+  })
+
+  describe('upgradeTower', () => {
+    it('returns false if no tower in slot', () => {
+      const game = new GameRoom(makeRoom(['s1', 's2']))
+      skipPrep(game)
+      expect(game.upgradeTower('s1', 0)).toBe(false)
+    })
+
+    it('increments tier and deducts upgrade cinders', () => {
+      const game = new GameRoom(makeRoom(['s1', 's2']))
+      skipPrep(game)
+      const p1 = game.getState().players.find(p => p.socketId === 's1')!
+      p1.cinders = 500  // ensure enough for placement + upgrade
+      game.placeTower('s1', 0, 'cannon')  // tier 1, costs 100
+      const before = game.getState().players.find(p => p.socketId === 's1')!.cinders
+      expect(game.upgradeTower('s1', 0)).toBe(true)
+      const p = game.getState().players.find(p => p.socketId === 's1')!
+      expect(p.towers[0].tier).toBe(2)
+      expect(p.cinders).toBe(before - 250)  // tier 2 upgrade cost
+    })
+
+    it('returns false at max tier (5)', () => {
+      const game = new GameRoom(makeRoom(['s1', 's2']))
+      skipPrep(game)
+      const p1 = game.getState().players.find(p => p.socketId === 's1')!
+      p1.cinders = 999999
+      game.placeTower('s1', 0, 'cannon')
+      game.upgradeTower('s1', 0)  // tier 2
+      game.upgradeTower('s1', 0)  // tier 3
+      game.upgradeTower('s1', 0)  // tier 4
+      game.upgradeTower('s1', 0)  // tier 5
+      expect(game.upgradeTower('s1', 0)).toBe(false)
+    })
+
+    it('returns false if insufficient cinders for upgrade', () => {
+      const game = new GameRoom(makeRoom(['s1', 's2']))
+      skipPrep(game)
+      game.placeTower('s1', 0, 'cannon')
+      const p1 = game.getState().players.find(p => p.socketId === 's1')!
+      p1.cinders = 0
+      expect(game.upgradeTower('s1', 0)).toBe(false)
+    })
+  })
 })

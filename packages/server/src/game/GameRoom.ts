@@ -1,6 +1,6 @@
 import type { Room } from '../lobby/Room.js'
 import type { Ship, PlayerState, GameRoomState } from './GameState.js'
-import { STARTING_CINDERS } from './TowerDefs.js'
+import { STARTING_CINDERS, TOWER_DEFS, N_SLOTS, type TowerType } from './TowerDefs.js'
 
 const PREP_TICKS = 200    // 10s × 20Hz
 const BASE_HP = 100
@@ -15,6 +15,7 @@ export class GameRoom {
   private prepTicksLeft = PREP_TICKS
   private winnerId: string | null = null
   private nextShipId = 0
+  private nextTowerId = 0
 
   constructor(room: Room) {
     this.code = room.code
@@ -91,6 +92,44 @@ export class GameRoom {
       senderId,
       slowTicksLeft: 0,
     })
+    return true
+  }
+
+  placeTower(socketId: string, slot: number, type: TowerType): boolean {
+    if (this.phase !== 'game') return false
+    const player = this.players.find(p => p.socketId === socketId)
+    if (!player || player.eliminated) return false
+    if (slot < 0 || slot >= N_SLOTS) return false
+    if (player.towers.some(t => t.slot === slot)) return false
+
+    const cost = TOWER_DEFS.get(type)!.placeCost[0]
+    if (player.cinders < cost) return false
+
+    player.cinders -= cost
+    player.towers.push({
+      id: String(this.nextTowerId++),
+      type,
+      tier: 1,
+      slot,
+      cooldownLeft: 0,
+    })
+    return true
+  }
+
+  upgradeTower(socketId: string, slot: number): boolean {
+    const player = this.players.find(p => p.socketId === socketId)
+    if (!player || player.eliminated) return false
+
+    const tower = player.towers.find(t => t.slot === slot)
+    if (!tower || tower.tier >= 5) return false
+
+    const newTier = tower.tier + 1
+    const cost = TOWER_DEFS.get(tower.type)!.placeCost[newTier - 1]
+    if (player.cinders < cost) return false
+
+    player.cinders -= cost
+    tower.tier = newTier
+    tower.cooldownLeft = 0
     return true
   }
 
