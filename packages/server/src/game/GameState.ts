@@ -1,11 +1,23 @@
+import type { TowerType } from './TowerDefs.js'
+
+export interface Tower {
+  id: string
+  type: TowerType
+  tier: number          // 1–5
+  slot: number          // 0–(N_SLOTS-1)
+  cooldownLeft: number  // ticks until next fire (0 = ready)
+}
+
 export interface Ship {
   id: string
-  progress: number    // 0 = entry point, 1 = base
+  progress: number      // 0 = entry point, 1 = base
   hp: number
   maxHp: number
-  speed: number       // progress units per tick (20Hz)
-  damage: number      // base HP damage on breach
+  baseSpeed: number     // immutable natural speed; used to restore after slow expires
+  speed: number         // effective speed (may be reduced by Slow Tower)
+  damage: number        // base HP damage on breach
   senderId: string
+  slowTicksLeft: number // ticks of slow remaining (0 = not slowed)
 }
 
 export interface PlayerState {
@@ -14,8 +26,10 @@ export interface PlayerState {
   baseHp: number
   maxBaseHp: number
   eliminated: boolean
-  targetId: string | null   // who this player currently attacks
-  ships: Ship[]             // ships currently in THIS player's lane
+  targetId: string | null
+  ships: Ship[]
+  towers: Tower[]
+  cinders: number
 }
 
 export interface GameRoomState {

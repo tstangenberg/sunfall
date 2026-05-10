@@ -1,5 +1,6 @@
 import type { Room } from '../lobby/Room.js'
 import type { Ship, PlayerState, GameRoomState } from './GameState.js'
+import { STARTING_CINDERS } from './TowerDefs.js'
 
 const PREP_TICKS = 200    // 10s × 20Hz
 const BASE_HP = 100
@@ -25,6 +26,8 @@ export class GameRoom {
       eliminated: false,
       targetId: null,
       ships: [],
+      towers: [],
+      cinders: STARTING_CINDERS,
     }))
     this.assignTargets()
   }
@@ -82,9 +85,11 @@ export class GameRoom {
       progress: 0,
       hp: SHIP_HP,
       maxHp: SHIP_HP,
+      baseSpeed: SHIP_SPEED,
       speed: SHIP_SPEED,
       damage: SHIP_DAMAGE,
       senderId,
+      slowTicksLeft: 0,
     })
     return true
   }
