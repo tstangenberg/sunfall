@@ -18,7 +18,7 @@ export class LobbyManager {
     let code: string
     do { code = generateCode() } while (this.rooms.has(code))
 
-    const creator: Player = { id: creatorId, name: 'Player 1', ready: false, team: 0 }
+    const creator: Player = { id: creatorId, name: 'Player 1', ready: true, team: 0 }
     const room: Room = { code, creatorId, ...options, players: [creator], started: false }
     this.rooms.set(code, room)
     return room
@@ -36,7 +36,7 @@ export class LobbyManager {
     const player: Player = {
       id: socketId,
       name: `Player ${room.players.length + 1}`,
-      ready: false,
+      ready: true,
       team: 0,
     }
     room.players.push(player)

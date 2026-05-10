@@ -86,10 +86,10 @@ describe('LobbyManager', () => {
   })
 
   describe('toggleReady', () => {
-    it('toggles player ready to true then back to false', () => {
+    it('toggles player ready to false then back to true', () => {
       const room = lobby.createRoom('s1', { mode: 'ffa', visibility: 'public', maxPlayers: 8 })
-      expect(lobby.toggleReady(room.code, 's1')?.players[0].ready).toBe(true)
       expect(lobby.toggleReady(room.code, 's1')?.players[0].ready).toBe(false)
+      expect(lobby.toggleReady(room.code, 's1')?.players[0].ready).toBe(true)
     })
 
     it('returns null for a non-existent room', () => {

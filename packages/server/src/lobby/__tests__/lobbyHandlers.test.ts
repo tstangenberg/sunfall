@@ -128,7 +128,7 @@ describe('lobbyHandlers', () => {
       creator.on('room_updated', resolve)
       creator.emit('toggle_ready', { code: created.code })
     })
-    expect(updated.players.find((p: any) => p.id === creator.id)?.ready).toBe(true)
+    expect(updated.players.find((p: any) => p.id === creator.id)?.ready).toBe(false)
     creator.disconnect()
     joiner.disconnect()
   })

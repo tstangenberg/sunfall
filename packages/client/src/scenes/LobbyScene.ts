@@ -30,6 +30,21 @@ export class LobbyScene extends Phaser.Scene {
       fontSize: '22px', color: '#aaaaff', fontFamily: 'monospace',
     }).setOrigin(0.5)
 
+    const copyBtn = this.add.text(cx + 140, 110, '[copy]', {
+      fontSize: '16px', color: '#888888', fontFamily: 'monospace',
+    }).setOrigin(0.5).setInteractive()
+    copyBtn.on('pointerover', () => copyBtn.setColor('#ffffff'))
+    copyBtn.on('pointerout', () => copyBtn.setColor('#888888'))
+    copyBtn.on('pointerdown', () => {
+      navigator.clipboard.writeText(this.room.code)
+      copyBtn.setText('[copied!]')
+      copyBtn.setColor('#00ff88')
+      this.time.delayedCall(1500, () => {
+        copyBtn.setText('[copy]')
+        copyBtn.setColor('#888888')
+      })
+    })
+
     this.add.text(cx, 150, `${this.room.mode.toUpperCase()}  •  max ${this.room.maxPlayers} players`, {
       fontSize: '16px', color: '#888888', fontFamily: 'monospace',
     }).setOrigin(0.5)
@@ -39,9 +54,7 @@ export class LobbyScene extends Phaser.Scene {
     }).setOrigin(0.5)
     this.refreshPlayerList()
 
-    this.makeButton(cx - 140, 540, 'Ready', () => this.lobby.toggleReady(this.room.code))
-
-    this.makeButton(cx + 140, 540, 'Leave', () => {
+    this.makeButton(cx, 540, 'Leave', () => {
       this.lobby.leaveRoom(this.room.code)
       this.scene.start('MainMenuScene', { socket: this.socket })
     })
