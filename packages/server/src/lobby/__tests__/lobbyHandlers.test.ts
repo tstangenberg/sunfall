@@ -118,13 +118,11 @@ describe('lobbyHandlers', () => {
       creator.on('room_created', resolve)
       creator.emit('create_room', { mode: 'ffa', visibility: 'public', maxPlayers: 8 })
     })
-    await new Promise<any>(resolve => {
-      joiner.on('room_joined', resolve)
-      joiner.emit('join_room', { code: created.code })
-    })
-
-    // Clear the room_updated listener from the join broadcast
-    creator.removeAllListeners('room_updated')
+    await Promise.all([
+      new Promise<any>(resolve => joiner.on('room_joined', resolve)),
+      new Promise<any>(resolve => creator.on('room_updated', resolve)),
+      Promise.resolve(joiner.emit('join_room', { code: created.code })),
+    ])
 
     const updated = await new Promise<any>(resolve => {
       creator.on('room_updated', resolve)
