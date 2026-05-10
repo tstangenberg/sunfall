@@ -30,4 +30,8 @@ export class SocketClient {
   get connected(): boolean {
     return this.socket.connected
   }
+
+  get id(): string {
+    return this.socket.id ?? ''
+  }
 }

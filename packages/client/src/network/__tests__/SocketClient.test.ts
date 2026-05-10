@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 const mockSocket = {
   connected: false,
+  id: 'test-socket-id',
   once: vi.fn(),
   on: vi.fn(),
   emit: vi.fn(),
@@ -49,5 +50,11 @@ describe('SocketClient', () => {
     const client = new SocketClient('http://localhost:3001')
     client.disconnect()
     expect(mockSocket.disconnect).toHaveBeenCalled()
+  })
+
+  it('exposes the socket id', async () => {
+    const { SocketClient } = await import('../SocketClient')
+    const client = new SocketClient('http://localhost:3001')
+    expect(client.id).toBe('test-socket-id')
   })
 })
