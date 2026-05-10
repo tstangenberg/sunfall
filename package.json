@@ -1,0 +1,15 @@
+{
+  "name": "sunfall",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently \"pnpm dev:server\" \"pnpm dev:client\"",
+    "dev:server": "pnpm --filter @sunfall/server dev",
+    "dev:client": "pnpm --filter @sunfall/client dev",
+    "test": "pnpm --recursive test",
+    "build": "pnpm --recursive build"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.0"
+  }
+}
