@@ -7,7 +7,7 @@
 
 ## Overview
 
-Sunfall is a browser-based real-time PvP tower defense game for 2–16 players. Players defend their lane with towers, earn gold, and send ships to attack opponents in a rotating target system. Last player (or team) standing wins.
+Sunfall is a browser-based real-time PvP tower defense game for 2–16 players. Players defend their lane with towers, earn Cinders, and send ships to attack opponents in a rotating target system. Last player (or team) standing wins.
 
 ---
 
@@ -100,7 +100,7 @@ Each player has their own lane — a rectangular path that ships travel along fr
 - 5 tiers per tower type
 - Each tier increases stats significantly and changes the tower's appearance
 - Upgrading replaces the previous tier (not additive)
-- Costs scale exponentially: e.g. 100 → 250 → 600 → 1400 → 3000 gold
+- Costs scale exponentially: e.g. 100 → 250 → 600 → 1400 → 3000 Cinders
 
 ### Placement
 - Fixed grid slots alongside the lane — not free placement
@@ -122,13 +122,13 @@ Each player has their own lane — a rectangular path that ships travel along fr
 | **Interceptor** | Fast + armored, very expensive — hard to stop |
 
 ### Ship Stats
-Each ship has: **HP**, **armor**, **speed**, **base damage** (damage dealt to base if it reaches the end).
+Each ship has: **HP**, **armor**, **speed**, **base damage** (damage dealt to base if it reaches the end), and **income rate** (Cinders/second earned while alive in the enemy lane).
 
 ### Upgrade Tiers
 - 5 tiers per ship type
 - Each tier increases all stats and changes appearance
 - Costs scale exponentially, same structure as towers
-- Sending a ship costs gold per send (separate from upgrade cost, scales with tier)
+- Sending a ship costs Cinders per send (separate from upgrade cost, scales with tier)
 
 ### Scout — Dual Role
 The Scout serves two purposes:
@@ -139,21 +139,43 @@ The Scout serves two purposes:
 
 ## Economy System
 
-Players earn gold through three streams:
+Players earn Cinders through three streams:
 
 ### Base Income
-- Every 5 seconds, all players receive a fixed gold amount
+- Every 5 seconds, all players receive a fixed Cinders amount
 - Income increases when a player eliminates an opponent — rewards aggression
 
 ### Kill Rewards
-- Each time your tower destroys a ship, you earn gold proportional to the ship's tier
+- Each time your tower destroys a ship, you earn Cinders proportional to the ship's tier
 - Higher tier ships pay out more on kill
 
 ### Living Ship Income
-- Ships you send earn gold **per second they are alive** in the target's lane
-- Tanky slow ships (Cruiser, Armored) earn more — they survive longer
-- Fast ships (Scout, Interceptor) earn less but reach the base more reliably
-- Defenders are incentivized to kill ships quickly — every second a ship lives earns the attacker gold
+
+Ships you send earn Cinders while alive in the target's lane through four stacking mechanics:
+
+**1. Per-ship base income rate**
+Each ship type has a distinct Cinders/second rate tied to its role:
+
+| Ship | Income Rate | Notes |
+|---|---|---|
+| **Scout** | Low | Fast — earns quickly before dying or reaching the base |
+| **Frigate** | Medium | Balanced earner |
+| **Cruiser** | High | Slow — accumulates over a long journey |
+| **Swarm** | Low (×5) | Each of the 5 ships earns individually — up to 5× income if they survive |
+| **Armored** | Medium-High | Tanky — earns steadily through heavy fire |
+| **Interceptor** | Medium | Fast + armored — earns reliably despite high cost |
+
+**2. Upgrade tier multiplier**
+Each upgrade tier increases the ship's income rate, not just its stats. A Tier 5 Cruiser earns significantly more per second than a Tier 1. Upgrading ships is an investment in future income, not just survivability.
+
+**3. Lane position multiplier**
+Ships earn more Cinders the deeper they are in the lane (closer to the base). A ship at 75% of the lane earns more per second than one at 25%. This creates urgency for defenders — letting ships advance is costly. It also rewards attackers who invest in ships that can push deep.
+
+**4. Base breach bonus**
+If a ship reaches the base, it deals damage **and** triggers a one-time Cinders bonus proportional to the ship's tier and remaining HP. A high-tier ship that survives the full lane pays out significantly on breach.
+
+**Defender incentive**
+Defenders are incentivized to kill ships early — every second a ship lives and every step it advances earns the attacker more Cinders. Slow Tower becomes economically valuable, not just defensively.
 
 ### Spending
 | Action | Cost |
@@ -163,8 +185,8 @@ Players earn gold through three streams:
 | Upgrade ship type | Exponential per tier |
 | Send ship | Flat cost per send, scales with ship tier |
 
-### Starting Gold
-Players begin with enough gold to place 2–3 towers, forcing immediate strategic decisions.
+### Starting Cinders
+Players begin with enough Cinders to place 2–3 towers, forcing immediate strategic decisions.
 
 ### Economy Tension
 The core trade-off each player faces every 10-second window:
@@ -179,7 +201,7 @@ The core trade-off each player faces every 10-second window:
 - By default, the target's lane preview shows tower **positions only** — not types or upgrade tiers
 - The preview is a **snapshot** taken at the start of the current 10-second window, not a live feed
 - Defenders can change their lane between windows without the attacker seeing it in real time
-- A **Scout ship** pierces fog of war — full tower details are revealed while the Scout is alive in the lane
+- A **Scout ship** pierces fog of war — full tower details are revealed while the Scout is alive in the lane, and persist until the next 10-second window snapshot resets them
 
 ---
 
@@ -232,13 +254,13 @@ No login, no registration. Join and play.
 │   (towers + ships)       │  (snapshot + fog)     │
 │                          │                       │
 ├──────────────────────────┴───────────────────────┤
-│  [Tower shop] [Ship shop] [Gold: 450] [Timer: 7s]│
+│  [Tower shop] [Ship shop] [Cinders: 450] [Timer: 7s]│
 └──────────────────────────────────────────────────┘
 ```
 
 - **Your lane** — main view, click grid slots to place/upgrade towers
 - **Target lane** — snapshot preview with fog of war, shows current attack target
-- **Bottom bar** — tower shop, ship shop, current gold, 10-second countdown timer
+- **Bottom bar** — tower shop, ship shop, current Cinders, 10-second countdown timer
 - **Top panel** — all players with base HP bars, ships-in-flight count, eliminated indicator
 - Timer counts down the current attack window; when it hits zero, target advances
 

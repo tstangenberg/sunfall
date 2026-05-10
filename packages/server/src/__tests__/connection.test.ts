@@ -16,8 +16,9 @@ describe('connection', () => {
     port = (server.httpServer.address() as AddressInfo).port
   })
 
-  afterEach(() => {
-    server.close()
+  afterEach(async () => {
+    await new Promise<void>(resolve => server.httpServer.close(() => resolve()))
+    server.io.close()
   })
 
   it('accepts a client connection', async () => {

@@ -8,8 +8,9 @@ export class SocketClient {
   }
 
   connect(): Promise<void> {
-    return new Promise(resolve => {
+    return new Promise((resolve, reject) => {
       this.socket.once('connect', resolve)
+      this.socket.once('connect_error', reject)
       this.socket.connect()
     })
   }
