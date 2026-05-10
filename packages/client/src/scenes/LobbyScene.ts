@@ -68,10 +68,13 @@ export class LobbyScene extends Phaser.Scene {
       this.refreshPlayerList()
     })
 
-    this.lobby.onGameStarted(_room => {
+    this.lobby.onGameStarted(room => {
       this.add.text(cx, this.scale.height / 2, 'Game Starting!', {
         fontSize: '48px', color: '#00ff88', fontFamily: 'monospace',
       }).setOrigin(0.5)
+      this.time.delayedCall(1000, () => {
+        this.scene.start('GameScene', { socket: this.socket, room })
+      })
     })
   }
 
