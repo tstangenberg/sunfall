@@ -1,0 +1,19 @@
+{
+  "name": "@sunfall/client",
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "phaser": "^3.88.0",
+    "socket.io-client": "^4.7.5"
+  },
+  "devDependencies": {
+    "@types/node": "^20.12.0",
+    "typescript": "^5.4.5",
+    "vite": "^5.2.0",
+    "vitest": "^2.0.0"
+  }
+}
