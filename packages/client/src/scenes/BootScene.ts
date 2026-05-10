@@ -28,6 +28,9 @@ export class BootScene extends Phaser.Scene {
       .then(() => {
         this.statusText.setText('Connected!')
         this.statusText.setColor('#00ff88')
+        this.time.delayedCall(500, () => {
+          this.scene.start('MainMenuScene', { socket })
+        })
       })
       .catch(() => {
         this.statusText.setText('Connection failed — is the server running?')
