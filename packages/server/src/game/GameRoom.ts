@@ -1,6 +1,7 @@
 import type { Room } from '../lobby/Room.js'
 import type { Ship, PlayerState, GameRoomState } from './GameState.js'
 import { STARTING_CINDERS, TOWER_DEFS, N_SLOTS, type TowerType } from './TowerDefs.js'
+import { resolveAttacks } from './TowerAttack.js'
 
 const PREP_TICKS = 200    // 10s × 20Hz
 const BASE_HP = 100
@@ -51,6 +52,19 @@ export class GameRoom {
 
     for (const player of this.players) {
       if (player.eliminated) continue
+
+      // 1. Towers attack ships in lane (may apply slow or kill ships)
+      resolveAttacks(player)
+
+      // 2. Tick slow effects on ships in this lane
+      for (const ship of player.ships) {
+        if (ship.slowTicksLeft > 0) {
+          ship.slowTicksLeft--
+          if (ship.slowTicksLeft === 0) ship.speed = ship.baseSpeed
+        }
+      }
+
+      // 3. Move ships; breach ships deal damage and are removed
       const remaining: Ship[] = []
       for (const ship of player.ships) {
         ship.progress += ship.speed
@@ -61,6 +75,8 @@ export class GameRoom {
         }
       }
       player.ships = remaining
+
+      // 4. Check elimination
       if (player.baseHp <= 0) {
         player.baseHp = 0
         player.eliminated = true

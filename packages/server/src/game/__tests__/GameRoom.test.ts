@@ -218,4 +218,50 @@ describe('GameRoom', () => {
       expect(game.upgradeTower('s1', 0)).toBe(false)
     })
   })
+
+  describe('tower attack integration in tick', () => {
+    it('cannon kills a ship and awards cinders to the defending player', () => {
+      const game = new GameRoom(makeRoom(['s1', 's2']))
+      skipPrep(game)
+      // s1 sends a ship to s2's lane
+      game.sendShip('s1')
+      const p2 = game.getState().players.find(p => p.socketId === 's2')!
+      p2.ships[0].progress = 0.10
+      p2.ships[0].hp = 20  // will be killed by cannon (deals 25)
+      // Give s2 a cannon at slot 0 (pos=0.05, range=0.15 → ship at 0.10 is in range)
+      p2.towers.push({ id: '0', type: 'cannon', tier: 1, slot: 0, cooldownLeft: 0 })
+      game.tick()
+      const updated = game.getState().players.find(p => p.socketId === 's2')!
+      expect(updated.ships).toHaveLength(0)                      // ship killed
+      expect(updated.cinders).toBe(300 + 20)  // STARTING + KILL_REWARD
+    })
+
+    it('slow tower reduces ship speed during tick movement', () => {
+      const game = new GameRoom(makeRoom(['s1', 's2']))
+      skipPrep(game)
+      game.sendShip('s1')
+      const p2 = game.getState().players.find(p => p.socketId === 's2')!
+      p2.ships[0].progress = 0.10
+      p2.towers.push({ id: '0', type: 'slow', tier: 1, slot: 0, cooldownLeft: 0 })
+      game.tick()
+      const updated = game.getState().players.find(p => p.socketId === 's2')!
+      expect(updated.ships[0].slowTicksLeft).toBe(79)           // 80-1 ticked down after slow applied
+      expect(updated.ships[0].speed).toBeCloseTo(0.015 * 0.5)  // slowed
+    })
+
+    it('slow expires and restores baseSpeed', () => {
+      const game = new GameRoom(makeRoom(['s1', 's2']))
+      skipPrep(game)
+      game.sendShip('s1')
+      const p2 = game.getState().players.find(p => p.socketId === 's2')!
+      // Set ship as already slowed with 1 tick remaining
+      p2.ships[0].slowTicksLeft = 1
+      p2.ships[0].speed = 0.015 * 0.5
+      p2.ships[0].baseSpeed = 0.015
+      game.tick()
+      const updated = game.getState().players.find(p => p.socketId === 's2')!
+      expect(updated.ships[0].slowTicksLeft).toBe(0)
+      expect(updated.ships[0].speed).toBeCloseTo(0.015)  // restored
+    })
+  })
 })
